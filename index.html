@@ -55,25 +55,30 @@ h1{margin:8px 0 0;font-size:clamp(28px,7vw,40px);line-height:1.18;letter-spacing
   <div class="day" id="day">불러오는 중…</div>
   <h1 id="hl"></h1>
   <p class="lede" id="lede"></p>
-  <div class="acts"><button class="btn" id="copy">카톡 공유 텍스트 복사</button><button class="btn ghost" id="copyLink">이 페이지 링크 복사</button><span class="toast" id="toast" role="status"></span></div>
+  <div class="acts"><button class="btn ghost" id="copyLink">이 페이지 링크 복사</button><span class="toast" id="toast" role="status"></span></div>
 </div></header>
 
 <style>
 .sec{padding:28px 0 6px}
 .sec h2{font-size:20px;margin:0 0 4px;letter-spacing:-.02em}
 .sec .hint{margin:0 0 14px;color:var(--sub);font-size:14px}
-.reel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 8px;scrollbar-width:thin}
-.reel figure{flex:0 0 min(86%,520px);margin:0;scroll-snap-align:center}
-.reel img{width:100%;aspect-ratio:1;display:block;border-radius:16px;box-shadow:0 6px 20px rgba(22,33,58,.14);background:var(--card)}
-.reelnav{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
-.reelnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.viewer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;max-width:680px;margin:0 -12px}
+@media(min-width:700px){.viewer{margin:0 auto;gap:14px}}
+.reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;box-shadow:0 6px 20px rgba(22,33,58,.14);background:var(--card)}
+.reel::-webkit-scrollbar{display:none}
+.reel figure{flex:0 0 100%;margin:0;scroll-snap-align:center;scroll-snap-stop:always}
+.reel img{width:100%;aspect-ratio:1;display:block}
+.nav{width:36px;height:36px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+@media(min-width:700px){.nav{width:46px;height:46px;font-size:24px}}
+.nav:disabled{opacity:.25;cursor:default}
+.count{text-align:center;margin-top:10px;font-size:14px;font-weight:700;color:var(--sub)}
 </style>
 <main class="wrap">
 <section class="sec">
   <h2>카드뉴스</h2>
-  <p class="hint">옆으로 넘겨 보세요. 이미지를 길게 누르면 저장할 수 있어요.</p>
-  <div class="reel" id="reel"></div>
-  <div class="reelnav"><button id="prev" aria-label="이전 카드">←</button><button id="next" aria-label="다음 카드">→</button></div>
+  <p class="hint">좌우 버튼이나 밀어서 넘겨 보세요. 이미지를 길게 누르면 저장할 수 있어요.</p>
+  <div class="viewer"><button class="nav prev" id="prev" aria-label="이전 카드">‹</button><div class="reel" id="reel"></div><button class="nav next" id="next" aria-label="다음 카드">›</button></div>
+  <div class="count" id="count"></div>
 </section>
 
 <style>
@@ -142,7 +147,7 @@ function render(iss){
    <div class="foot"><span>${esc(it.source)} · ${esc(it.time)}</span><a href="${esc(outUrl(it.url))}" target="_blank" rel="noopener">원문 보기 ↗</a></div>
    <div class="orig">원제: ${esc(it.origTitle)}</div></article>`}).join('');
   document.querySelectorAll('#dates a').forEach(a=>a.setAttribute('aria-current',a.dataset.d===iss.date));
-  $('reel').scrollTo({left:0});
+  $('reel').scrollTo({left:0});sync();
 }
 async function load(date){
   try{const r=await fetch(`issues/${date}.json`);if(!r.ok)throw 0;render(await r.json())}
@@ -151,15 +156,17 @@ async function load(date){
 function route(){const d=fromHash(location.hash.slice(1));load(d&&index.some(e=>e.date===d)?d:index[0].date)}
 (async()=>{
   try{index=await (await fetch('issues/index.json')).json()}catch(e){$('day').textContent='목록을 불러오지 못했어요';return}
-  $('dates').innerHTML=index.slice(0,14).map(e=>`<a href="#${toHash(e.date)}" data-d="${e.date}">${md(e.date)} (${esc(e.weekday)})</a>`).join('');
+  $('dates').innerHTML=index.slice(0,7).map(e=>`<a href="#${toHash(e.date)}" data-d="${e.date}">${md(e.date)} (${esc(e.weekday)})</a>`).join('');
   $('arch').innerHTML=index.map(e=>`<a href="#${toHash(e.date)}"><time>${md(e.date)} (${esc(e.weekday)})</time><span>${esc(e.headline)}</span></a>`).join('');
   $('arch').addEventListener('click',()=>scrollTo({top:0}));
   route();
 })();
 addEventListener('hashchange',route);
-$('copy').addEventListener('click',()=>cur&&copy(cur.kakao));
 $('copyLink').addEventListener('click',()=>copy(location.href));
-const step=dir=>{const r=$('reel'),w=r.querySelector('figure')?.offsetWidth||300;r.scrollBy({left:dir*(w+12),behavior:'smooth'})};
+const idx=()=>{const r=$('reel');return Math.round(r.scrollLeft/(r.clientWidth||1))};
+const sync=()=>{const n=$('reel').children.length,i=idx();$('count').textContent=n?`${i+1} / ${n}`:'';$('prev').disabled=i<=0;$('next').disabled=i>=n-1};
+const step=dir=>{const r=$('reel');r.scrollTo({left:(idx()+dir)*r.clientWidth,behavior:'smooth'})};
+$('reel').addEventListener('scroll',()=>requestAnimationFrame(sync));addEventListener('resize',sync);
 $('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 }
