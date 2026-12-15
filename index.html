@@ -61,23 +61,34 @@ h1{margin:8px 0 0;font-size:clamp(28px,7vw,40px);line-height:1.18;letter-spacing
 .sec{padding:28px 0 6px}
 .sec h2{font-size:20px;margin:0 0 4px;letter-spacing:-.02em}
 .sec .hint{margin:0 0 14px;color:var(--sub);font-size:14px}
-.viewer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;max-width:680px;margin:0 -12px}
-@media(min-width:700px){.viewer{margin:0 auto;gap:14px}}
+.viewer{max-width:640px;margin:0 -10px}
+@media(min-width:700px){.viewer{margin:0 auto}}
 .reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border:1.5px solid #8FA5C6;border-radius:10px;box-shadow:0 6px 18px rgba(11,31,68,.12);background:var(--card)}
 .reel::-webkit-scrollbar{display:none}
 .reel figure{flex:0 0 100%;margin:0;scroll-snap-align:center;scroll-snap-stop:always}
-.reel img{width:100%;aspect-ratio:1;display:block}
-.nav{width:36px;height:36px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
-@media(min-width:700px){.nav{width:46px;height:46px;font-size:24px}}
-.nav:disabled{opacity:.25;cursor:default}
-.count{text-align:center;margin-top:10px;font-size:14px;font-weight:700;color:var(--sub)}
+.reel img{width:100%;aspect-ratio:1;display:block;cursor:zoom-in}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.nav{min-width:112px;height:48px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:0 18px}
+.nav:disabled{background:#C5D1E3;color:#fff;cursor:default}
+.nav:focus-visible{outline:3px solid #8FB4FF;outline-offset:2px}
+.count{min-width:56px;text-align:center;font-size:16px;font-weight:800;color:var(--navy)}
+.zoomhint{text-align:center;margin-top:8px;font-size:13px;color:var(--sub)}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(6,14,32,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:56px 0 84px}
+.lb.on{display:flex}
+.lb img{max-width:100vw;max-height:100%;object-fit:contain;display:block}
+.lb .x{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;cursor:pointer}
+.lb .lctrl{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:14px}
+.lb .lctrl .count{color:#fff}
+.lb .nav{background:#fff;color:var(--navy)}.lb .nav:disabled{background:rgba(255,255,255,.25);color:rgba(255,255,255,.6)}
 </style>
 <main class="wrap">
 <section class="sec">
   <h2>카드뉴스</h2>
-  <p class="hint">좌우 버튼이나 밀어서 넘겨 보세요. 이미지를 길게 누르면 저장할 수 있어요.</p>
-  <div class="viewer"><button class="nav prev" id="prev" aria-label="이전 카드">‹</button><div class="reel" id="reel"></div><button class="nav next" id="next" aria-label="다음 카드">›</button></div>
-  <div class="count" id="count"></div>
+  <p class="hint">버튼을 누르거나 옆으로 밀어서 넘겨 보세요. 이미지를 길게 누르면 저장할 수 있어요.</p>
+  <div class="viewer"><div class="reel" id="reel"></div></div>
+  <div class="ctrl"><button class="nav" id="prev" aria-label="이전 카드">‹ 이전</button><span class="count" id="count"></span><button class="nav" id="next" aria-label="다음 카드">다음 ›</button></div>
+  <p class="zoomhint">카드를 누르면 크게 볼 수 있어요.</p>
+  <div class="lb" id="lb" role="dialog" aria-label="카드뉴스 크게 보기"><button class="x" id="lbx" aria-label="닫기">×</button><img id="lbimg" alt=""><div class="lctrl"><button class="nav" id="lprev">‹ 이전</button><span class="count" id="lcount"></span><button class="nav" id="lnext">다음 ›</button></div></div>
 </section>
 
 <style>
@@ -164,7 +175,14 @@ $('copyLink').addEventListener('click',()=>copy(location.href));
 const idx=()=>{const r=$('reel');return Math.round(r.scrollLeft/(r.clientWidth||1))};
 const sync=()=>{const n=$('reel').children.length,i=idx();$('count').textContent=n?`${i+1} / ${n}`:'';$('prev').disabled=i<=0;$('next').disabled=i>=n-1};
 const step=dir=>{const r=$('reel');r.scrollTo({left:(idx()+dir)*r.clientWidth,behavior:'smooth'})};
-$('reel').addEventListener('scroll',()=>requestAnimationFrame(sync));addEventListener('resize',sync);
+$('reel').addEventListener('scroll',()=>requestAnimationFrame(sync));
+let li=0;const imgs=()=>[...$('reel').querySelectorAll('img')];
+const lshow=i=>{const a=imgs();li=Math.max(0,Math.min(a.length-1,i));$('lbimg').src=a[li].src;$('lbimg').alt=a[li].alt;$('lcount').textContent=`${li+1} / ${a.length}`;$('lprev').disabled=li<=0;$('lnext').disabled=li>=a.length-1};
+const lclose=()=>{$('lb').classList.remove('on');document.body.style.overflow='';const r=$('reel');r.scrollTo({left:li*r.clientWidth})};
+$('reel').addEventListener('click',e=>{const a=imgs(),k=a.indexOf(e.target);if(k<0)return;lshow(k);$('lb').classList.add('on');document.body.style.overflow='hidden'});
+$('lbx').addEventListener('click',lclose);$('lprev').addEventListener('click',()=>lshow(li-1));$('lnext').addEventListener('click',()=>lshow(li+1));
+$('lb').addEventListener('click',e=>{if(e.target.id==='lb')lclose()});
+addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')lclose();if(e.key==='ArrowLeft')lshow(li-1);if(e.key==='ArrowRight')lshow(li+1)},true);addEventListener('resize',sync);
 $('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 }
