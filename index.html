@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노무법인 비상 주요 노동뉴스</title>
+<meta name="description" content="노무법인 비상이 매일 아침 고르는 사업주를 위한 노동·HR 뉴스 4건. 요약, 사업주 체크포인트, 원문 링크, 카드뉴스.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="노무법인 비상 주요 노동뉴스">
+<meta property="og:title" content="노무법인 비상 주요 노동뉴스">
+<meta property="og:description" content="매일 아침, 사업주가 알아야 할 노동·HR 뉴스 4건">
+<meta property="og:image" content="https://visang-news.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://visang-news.github.io/">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 차분한 사업주용 아침 브리핑, 노무법인의 신뢰감
+   IDEA: 매일 아침 접어 건네는 한 장짜리 법인 소식지
+   PICTURE: 첫 화면은 오늘의 헤드라인과 카드뉴스 가로 넘김
+   COLOUR/TYPE: 비상 남색 #16213A, 미색 바탕, 분야색 4개 / Pretendard
+   LAYOUT: 한 칼럼 680px, 날짜 칩 줄, 카드뉴스, 기사 목록, 지난 브리핑 */
+:root{color-scheme:light dark;--bg:light-dark(#F2EEE7,#0F1524);--card:light-dark(#fff,#18213A);--ink:light-dark(#141A26,#ECEFF5);--sub:light-dark(#5B6270,#A8B1C4);--line:light-dark(#E4DED3,#28324D);--navy:#0B1F44;--soft:light-dark(#E2E7EF,#1F2A45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:radial-gradient(700px 380px at 100% 0,#2C4677,transparent 70%),var(--navy);color:#fff;padding:22px 0 30px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand img{height:40px;width:auto;display:block}
+.brand span{font-weight:500;font-size:14px;color:#9FB0CF}
+.dates{display:flex;gap:8px;overflow-x:auto;margin:20px -18px 0;padding:0 18px 4px;scrollbar-width:none}
+.dates a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.22);color:#C9D3E6;min-height:38px;display:flex;align-items:center}
+.dates a[aria-current=true]{background:#fff;color:var(--navy);border-color:#fff}
+.day{margin-top:26px;font-size:16px;color:#C9D3E6;font-weight:600}
+h1{margin:8px 0 0;font-size:clamp(28px,7vw,40px);line-height:1.18;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+.lede{margin:16px 0 0;color:#D5DCEA;font-size:16px;max-width:62ch}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:12px;padding:12px 18px;min-height:46px;cursor:pointer;background:#FEE500;color:#191919;display:inline-flex;gap:8px;align-items:center}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+.btn:focus-visible,.dates a:focus-visible{outline:3px solid #8FB4FF;outline-offset:2px}
+.toast{margin-left:4px;font-size:14px;color:#BFE3C8;align-self:center}
+</style>
+<header class="hero"><div class="wrap">
+  <div class="brand"><img src="brand/logo-navy.png" alt="노무법인 비상"><span>주요 노동뉴스</span></div>
+  <nav class="dates" id="dates" aria-label="날짜"></nav>
+  <div class="day" id="day">불러오는 중…</div>
+  <h1 id="hl"></h1>
+  <p class="lede" id="lede"></p>
+  <div class="acts"><button class="btn" id="copy">카톡 공유 텍스트 복사</button><button class="btn ghost" id="copyLink">이 페이지 링크 복사</button><span class="toast" id="toast" role="status"></span></div>
+</div></header>
+
+<style>
+.sec{padding:28px 0 6px}
+.sec h2{font-size:20px;margin:0 0 4px;letter-spacing:-.02em}
+.sec .hint{margin:0 0 14px;color:var(--sub);font-size:14px}
+.reel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 8px;scrollbar-width:thin}
+.reel figure{flex:0 0 min(86%,520px);margin:0;scroll-snap-align:center}
+.reel img{width:100%;aspect-ratio:1;display:block;border-radius:16px;box-shadow:0 6px 20px rgba(22,33,58,.14);background:var(--card)}
+.reelnav{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.reelnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+</style>
+<main class="wrap">
+<section class="sec">
+  <h2>카드뉴스</h2>
+  <p class="hint">옆으로 넘겨 보세요. 이미지를 길게 누르면 저장할 수 있어요.</p>
+  <div class="reel" id="reel"></div>
+  <div class="reelnav"><button id="prev" aria-label="이전 카드">←</button><button id="next" aria-label="다음 카드">→</button></div>
+</section>
+
+<style>
+.item{background:var(--card);border-radius:20px;padding:22px 20px;margin-bottom:14px;border:1px solid var(--line)}
+.tag{display:inline-flex;gap:7px;align-items:center;font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px}
+.tag i{width:8px;height:8px;border-radius:50%}
+.item h3{margin:12px 0 0;font-size:21px;line-height:1.35;letter-spacing:-.02em;text-wrap:balance}
+.item .no{color:var(--sub);margin-right:6px}
+.item p.lead{margin:10px 0 0;color:var(--sub)}
+.item ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.item li{padding-left:18px;position:relative}
+.item li:before{content:'';position:absolute;left:4px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--navy)}
+:root[data-theme=dark] .item li:before{background:#9FB0CF}
+.why{margin-top:16px;background:var(--soft);border-radius:14px;padding:14px 16px;font-weight:600}
+.why b{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+.foot a{font-weight:700;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:42px;display:inline-flex;align-items:center}
+.orig{font-size:13px;color:var(--sub);margin-top:6px}
+</style>
+<section class="sec">
+  <h2>오늘의 뉴스</h2>
+  <p class="hint" id="win"></p>
+  <div id="items"></div>
+</section>
+
+<style>
+.arch{display:grid;gap:8px}
+.arch a{display:flex;gap:12px;align-items:baseline;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.arch time{flex:none;font-weight:700;font-size:14px;color:var(--sub);white-space:nowrap}
+.arch span{font-weight:600}
+.disc{color:var(--sub);font-size:13px;padding:24px 0 40px}
+</style>
+<section class="sec">
+  <h2>지난 브리핑</h2>
+  <div class="arch" id="arch"></div>
+</section>
+<p class="disc">※ 본 자료는 뉴스 요약이며 법률 자문이 아닙니다. 구체적인 사안은 노무법인 비상의 노무사와 상담하시기 바랍니다.<br>문의 02-2055-2120 · v@visanghr.com</p>
+</main>
+
+<script>
+{
+const CAT={'노동정책':['#0F7468','#DDEFEC'],'노사관계':['#6230C9','#E9E1F8'],'노동법':['#B42318','#F7E0DD'],'기업정책':['#B45309','#F6E6D3'],'HR이슈':['#1D5FA8','#DEE8F5']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const md=d=>{const[y,m,dd]=d.split('-');return `${+m}.${+dd}`};
+const toHash=d=>'/'+d;
+const fromHash=h=>{let m=h.match(/^\/?(\d{4}-\d{2}-\d{2})$/);if(m)return m[1];m=h.match(/^d(\d{4})(\d{2})(\d{2})$/);return m?`${m[1]}-${m[2]}-${m[3]}`:null};
+let index=[],cur=null;
+const flash=t=>{$('toast').textContent=t;setTimeout(()=>{$('toast').textContent=''},2200)};
+async function copy(text){try{await navigator.clipboard.writeText(text);flash('복사했어요')}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.append(ta);ta.select();try{document.execCommand('copy');flash('복사했어요')}catch(_){flash('복사가 막혔어요')}ta.remove()}}
+function render(iss){
+  cur=iss;const[y,m,d]=iss.date.split('-');
+  $('day').textContent=`${y}년 ${+m}월 ${+d}일 ${iss.weekday}요일 · ${iss.items.length}건`;
+  $('hl').innerHTML=iss.headline.map(esc).join('<br>');
+  $('lede').textContent=iss.lede;
+  $('win').textContent=(iss.window||'최근 24시간 게재분')+' · 언론사가 모두 다른 '+iss.items.length+'건';
+  $('reel').innerHTML=iss.cards.map((c,i)=>`<figure><img src="${esc(c)}" alt="카드뉴스 ${i+1}장" loading="${i<2?'eager':'lazy'}"></figure>`).join('');
+  $('items').innerHTML=iss.items.map((it,i)=>{const[c,bg]=CAT[it.cat]||CAT['노동정책'];return `<article class="item">
+   <span class="tag" style="color:${c};background:${bg}"><i style="background:${c}"></i>${esc(it.cat)}</span>
+   <h3><span class="no">${i+1}</span>${esc(it.title)}</h3>
+   <p class="lead">${esc(it.lead)}</p>
+   <ul>${it.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+   <div class="why"><b>사업주 체크포인트</b>${esc(it.why)}</div>
+   <div class="foot"><span>${esc(it.source)} · ${esc(it.time)}</span><a href="${esc(it.url)}" target="_blank" rel="noopener">원문 보기 ↗</a></div>
+   <div class="orig">원제: ${esc(it.origTitle)}</div></article>`}).join('');
+  document.querySelectorAll('#dates a').forEach(a=>a.setAttribute('aria-current',a.dataset.d===iss.date));
+  $('reel').scrollTo({left:0});
+}
+async function load(date){
+  try{const r=await fetch(`issues/${date}.json`);if(!r.ok)throw 0;render(await r.json())}
+  catch(e){$('day').textContent='이 날짜의 브리핑을 찾지 못했어요';}
+}
+function route(){const d=fromHash(location.hash.slice(1));load(d&&index.some(e=>e.date===d)?d:index[0].date)}
+(async()=>{
+  try{index=await (await fetch('issues/index.json')).json()}catch(e){$('day').textContent='목록을 불러오지 못했어요';return}
+  $('dates').innerHTML=index.slice(0,14).map(e=>`<a href="#${toHash(e.date)}" data-d="${e.date}">${md(e.date)} (${esc(e.weekday)})</a>`).join('');
+  $('arch').innerHTML=index.map(e=>`<a href="#${toHash(e.date)}"><time>${md(e.date)} (${esc(e.weekday)})</time><span>${esc(e.headline)}</span></a>`).join('');
+  $('arch').addEventListener('click',()=>scrollTo({top:0}));
+  route();
+})();
+addEventListener('hashchange',route);
+$('copy').addEventListener('click',()=>cur&&copy(cur.kakao));
+$('copyLink').addEventListener('click',()=>copy(location.href));
+const step=dir=>{const r=$('reel'),w=r.querySelector('figure')?.offsetWidth||300;r.scrollBy({left:dir*(w+12),behavior:'smooth'})};
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+}
+</script>
+</body>
+</html>
