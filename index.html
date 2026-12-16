@@ -148,7 +148,7 @@ function render(iss){
   $('reel').innerHTML=iss.cards.map((c,i)=>`<figure><img src="${esc(c)}${iss.ver?'?v='+esc(iss.ver):''}" alt="카드뉴스 ${i+1}장" loading="${i<2?'eager':'lazy'}"></figure>`).join('');
   $('items').innerHTML=iss.items.map((it,i)=>{const[c,bg]=CAT[it.cat]||CAT['노동정책'];return `<article class="item">
    <span class="tag" style="color:${c};background:${bg}"><i style="background:${c}"></i>${esc(it.cat)}</span>
-   <h3><span class="no">${String(i+1).padStart(2,'0')}</span><span>${(it.titleLines||[it.title]).map(esc).join('<br>')}</span></h3>
+   <h3><span class="no">${String(i+1).padStart(2,'0')}</span><span>${esc(it.title)}</span></h3>
    <p class="lead">${esc(it.lead)}</p>
    <ul>${it.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
    <div class="why"><b>사업주 체크포인트</b>${esc(it.why)}</div>
