@@ -130,7 +130,9 @@ h1{margin:8px 0 0;font-size:clamp(28px,7vw,40px);line-height:1.18;letter-spacing
 {
 const CAT={'노동정책':['#0F7468','#DDEFEC'],'노사관계':['#6230C9','#E9E1F8'],'노동법':['#B42318','#F7E0DD'],'기업정책':['#B45309','#F6E6D3'],'HR이슈':['#1D5FA8','#DEE8F5']};
 const INKAKAO=/KAKAOTALK/i.test(navigator.userAgent);
-const outUrl=u=>INKAKAO?'kakaotalk://web/openExternal?url='+encodeURIComponent(u):u;
+// 2026-12-17: 카톡 인앱에서 원문 링크가 안 열리는 문제 — 일반 https 링크로 두고, 카톡 안에서는 누를 때 기본 브라우저 열기를 시도한 뒤 실패하면 카톡 안에서 바로 엶
+const outUrl=u=>u;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.orig');if(!a||!INKAKAO)return;e.preventDefault();const u=a.getAttribute('href');let gone=false;const mark=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',mark);location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);setTimeout(()=>{document.removeEventListener('visibilitychange',mark);if(!gone&&!document.hidden)location.href=u},1200)});
 const esc=s=>String(s??'').replace(/(?<=[가-힣A-Za-z0-9])·/g,'\u2060·').replace(/([%％·])(?=[가-힣A-Za-z0-9])/g,'$1\u2060').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const md=d=>{const[y,m,dd]=d.split('-');return `${+m}.${+dd}`};
@@ -152,7 +154,7 @@ function render(iss){
    <p class="lead">${esc(it.lead)}</p>
    <ul>${it.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
    <div class="why"><b>사업주 체크포인트</b>${esc(it.why)}</div>
-   <div class="foot"><span>${esc(it.source)} · ${esc(it.time)}</span><a href="${esc(outUrl(it.url))}" target="_blank" rel="noopener">원문 보기 ↗</a></div>
+   <div class="foot"><span>${esc(it.source)} · ${esc(it.time)}</span><a class="orig" href="${esc(outUrl(it.url))}" target="_blank" rel="noopener">원문 보기 ↗</a></div>
    <div class="orig">원제: ${esc(it.origTitle)}</div></article>`}).join('');
   document.querySelectorAll('#dates a').forEach(a=>a.setAttribute('aria-current',a.dataset.d===iss.date));
   $('reel').scrollTo({left:0});sync();
