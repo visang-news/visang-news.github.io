@@ -167,7 +167,8 @@ function route(){const d=fromHash(location.hash.slice(1));load(d&&index.some(e=>
 (async()=>{
   try{index=await (await fetch('issues/index.json',{cache:'no-cache'})).json()}catch(e){$('day').textContent='목록을 불러오지 못했어요';return}
   $('dates').innerHTML=index.slice(0,7).map(e=>`<a href="#${toHash(e.date)}" data-d="${e.date}">${md(e.date)} (${esc(e.weekday)})</a>`).join('');
-  $('arch').innerHTML=index.map(e=>`<a href="#${toHash(e.date)}"><time>${md(e.date)} (${esc(e.weekday)})</time><span>${esc(e.headline)}</span></a>`).join('');
+  // 2026-12-21 사용자 요청: 지난 브리핑은 최근 7일만 표시
+  $('arch').innerHTML=index.slice(0,7).map(e=>`<a href="#${toHash(e.date)}"><time>${md(e.date)} (${esc(e.weekday)})</time><span>${esc(e.headline)}</span></a>`).join('');
   $('arch').addEventListener('click',()=>scrollTo({top:0}));
   route();
 })();
